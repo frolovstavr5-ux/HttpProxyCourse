@@ -7,6 +7,7 @@
 #include "TopicViewWidget.h"
 #include "TestWidget.h"
 #include "AdminWidget.h"
+#include "StudentProfileWidget.h"
 #include <QMainWindow>
 #include <QStackedWidget>
 #include <QMessageBox>
@@ -41,6 +42,12 @@ private slots:
      * @brief Обработчик запуска студенческой сессии.
      */
     void handleStudentStart();
+
+    /**
+     * @brief Обработчик успешной аутентификации пользователя.
+     * @param user Аутентифицированный пользователь.
+     */
+    void handleUserAuthenticated(const User& user);
 
     /**
      * @brief Обработчик попытки входа администратора.
@@ -80,6 +87,11 @@ private slots:
      */
     void showAboutDialog();
 
+    /**
+     * @brief Обработчик запроса показа профиля студента.
+     */
+    void onShowProfileRequested();
+
 private:
     /**
      * @brief Загружает данные курса из файла.
@@ -98,4 +110,5 @@ private:
     TopicViewWidget *m_topicViewWidget;
     TestWidget *m_testWidget;
     AdminWidget *m_adminWidget;
+    StudentProfileWidget *m_studentProfileWidget;
 };

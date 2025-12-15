@@ -1,5 +1,9 @@
 #include "SessionManager.h"
+#include "DatabaseManager.h"
 #include <stdexcept>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QDebug>
 
 SessionManager::SessionManager()
     : m_isLoaded(false)
@@ -107,4 +111,76 @@ SessionManager::SubmitResult SessionManager::submitAnswer(int answerIndex) {
         }
         return SubmitResult::Wrong;
     }
+}
+
+void SessionManager::setCurrentUser(const User& user) {
+    m_currentUser = user;
+    if (user.isValid()) {
+        loadProgress();
+    }
+}
+
+const User& SessionManager::getCurrentUser() const {
+    return m_currentUser;
+}
+
+bool SessionManager::hasUser() const {
+    return m_currentUser.isValid();
+}
+
+bool SessionManager::saveProgress() {
+    if (!hasUser() || !DatabaseManager::instance().isConnected()) {
+        return false;
+    }
+
+    QSqlQuery query(DatabaseManager::instance().database());
+    query.prepare(R"(
+        INSERT INTO progress (user_id, last_topic_id, updated_at) 
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id) 
+        DO UPDATE SET last_topic_id = ?, updated_at = CURRENT_TIMESTAMP
+    )");
+    
+    query.addBindValue(m_currentUser.id);
+    query.addBindValue(currentTopicIndex);
+    query.addBindValue(currentTopicIndex);
+
+    if (!query.exec()) {
+        qCritical() << "Failed to save progress:" << query.lastError().text();
+        return false;
+    }
+
+    qDebug() << "Progress saved for user" << m_currentUser.login << "topic" << currentTopicIndex;
+    return true;
+}
+
+bool SessionManager::loadProgress() {
+    if (!hasUser() || !DatabaseManager::instance().isConnected()) {
+        return false;
+    }
+
+    QSqlQuery query(DatabaseManager::instance().database());
+    query.prepare("SELECT last_topic_id FROM progress WHERE user_id = ?");
+    query.addBindValue(m_currentUser.id);
+
+    if (!query.exec()) {
+        qCritical() << "Failed to load progress:" << query.lastError().text();
+        return false;
+    }
+
+    if (query.next()) {
+        int lastTopicId = query.value("last_topic_id").toInt();
+        qDebug() << "Loaded progress for user" << m_currentUser.login << "last topic" << lastTopicId;
+        
+        // Устанавливаем прогресс только если курс загружен
+        if (m_isLoaded && lastTopicId >= 0 && lastTopicId < currentCourse.topics.size()) {
+            currentTopicIndex = lastTopicId;
+            currentQuestionIndex = 0;
+            errorsInTopic = 0;
+        }
+        return true;
+    }
+
+    qDebug() << "No progress found for user" << m_currentUser.login;
+    return false;
 }

@@ -40,6 +40,11 @@ signals:
      */
     void logoutRequested();
 
+    /**
+     * @brief Сигнал запроса показа профиля студента.
+     */
+    void profileRequested();
+
 private slots:
     /**
      * @brief Обработчик нажатия кнопки выбора темы.
@@ -52,9 +57,15 @@ private slots:
      */
     void onListDoubleClicked(QListWidgetItem *item);
 
+    /**
+     * @brief Обработчик нажатия кнопки профиля.
+     */
+    void onProfileClicked();
+
 private:
     QLabel *m_titleLabel;
     QListWidget *m_topicsList;
     QPushButton *m_selectButton;
+    QPushButton *m_profileButton;
     QPushButton *m_logoutButton;
 };

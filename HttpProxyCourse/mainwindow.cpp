@@ -7,6 +7,7 @@ static const QString COURSE_DATA_FILE = "course.dat";
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , m_adminWidget(nullptr)
+    , m_studentProfileWidget(nullptr)
 {
     setWindowTitle("HTTP Proxy Training System");
     resize(900, 650);
@@ -27,6 +28,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     setCentralWidget(m_stackedWidget);
 
+    // Новые сигналы для аутентификации
+    connect(m_loginWidget, &LoginWidget::userAuthenticated,
+            this, &MainWindow::handleUserAuthenticated);
+    
+    // Сигналы для обратной совместимости
     connect(m_loginWidget, &LoginWidget::startStudentSession,
             this, &MainWindow::handleStudentStart);
     connect(m_loginWidget, &LoginWidget::adminLoginAttempt,
@@ -36,6 +42,8 @@ MainWindow::MainWindow(QWidget *parent)
             this, &MainWindow::handleLogout);
     connect(m_topicWidget, &TopicSelectionWidget::topicSelected,
             this, &MainWindow::onTopicSelected);
+    connect(m_topicWidget, &TopicSelectionWidget::profileRequested,
+            this, &MainWindow::onShowProfileRequested);
 
     connect(m_topicViewWidget, &TopicViewWidget::backRequested,
             this, [this](){ m_stackedWidget->setCurrentWidget(m_topicWidget); });
@@ -84,11 +92,42 @@ void MainWindow::loadCourseData() {
     }
 }
 
+void MainWindow::handleUserAuthenticated(const User& user) {
+    if (!m_sessionManager.isCourseLoaded()) {
+        QMessageBox::critical(this, "Ошибка", "Курс не загружен. Обратитесь к администратору.");
+        return;
+    }
+    
+    // Установка пользователя в сессии
+    m_sessionManager.setCurrentUser(user);
+    
+    if (user.isAdmin()) {
+        // Администратор - переход к админ-панели
+        if (!m_adminWidget) {
+            m_adminWidget = new AdminWidget(&m_sessionManager.getMutableCourse(), this);
+            connect(m_adminWidget, &AdminWidget::backRequested,
+                    this, &MainWindow::onAdminBackRequested);
+            m_stackedWidget->addWidget(m_adminWidget);
+        }
+        m_adminWidget->setCurrentUser(user); // Установка пользователя для проверки прав
+        m_stackedWidget->setCurrentWidget(m_adminWidget);
+    } else {
+        // Студент - переход к выбору тем
+        m_topicWidget->setTopics(m_sessionManager.getCourse().topics);
+        m_stackedWidget->setCurrentWidget(m_topicWidget);
+    }
+}
+
 void MainWindow::handleStudentStart() {
     if (!m_sessionManager.isCourseLoaded()) {
         QMessageBox::critical(this, "Ошибка", "Курс не загружен. Обратитесь к администратору.");
         return;
     }
+    
+    // Создание гостевого пользователя
+    User guestUser(-1, "guest", "Гость", "student");
+    m_sessionManager.setCurrentUser(guestUser);
+    
     m_topicWidget->setTopics(m_sessionManager.getCourse().topics);
     m_stackedWidget->setCurrentWidget(m_topicWidget);
 }
@@ -173,12 +212,14 @@ void MainWindow::onAnswerSubmitted(int answerIndex) {
 
         case SessionManager::SubmitResult::TopicFinished:
             QMessageBox::information(this, "Успех", "Тема успешно пройдена!");
+            m_sessionManager.saveProgress(); // Сохранение прогресса
             m_topicWidget->setTopics(m_sessionManager.getCourse().topics);
             m_stackedWidget->setCurrentWidget(m_topicWidget);
             break;
 
         case SessionManager::SubmitResult::CourseFinished:
             QMessageBox::information(this, "Поздравляем", "Вы успешно завершили весь курс!");
+            m_sessionManager.saveProgress(); // Сохранение прогресса
             m_stackedWidget->setCurrentWidget(m_topicWidget);
             break;
         }
@@ -187,4 +228,29 @@ void MainWindow::onAnswerSubmitted(int answerIndex) {
         QMessageBox::critical(this, "Системная ошибка", e.what());
         m_stackedWidget->setCurrentWidget(m_topicWidget);
     }
+}
+
+void MainWindow::onShowProfileRequested() {
+    // Проверяем, что пользователь аутентифицирован
+    if (!m_sessionManager.hasUser()) {
+        QMessageBox::warning(this, "Доступ запрещен", 
+                           "Профиль доступен только для зарегистрированных пользователей.");
+        return;
+    }
+
+    User currentUser = m_sessionManager.getCurrentUser();
+    
+    // Создаем виджет профиля, если он еще не создан
+    if (!m_studentProfileWidget) {
+        m_studentProfileWidget = new StudentProfileWidget(this);
+        connect(m_studentProfileWidget, &StudentProfileWidget::backRequested,
+                this, [this]() { 
+                    m_stackedWidget->setCurrentWidget(m_topicWidget); 
+                });
+        m_stackedWidget->addWidget(m_studentProfileWidget);
+    }
+    
+    // Устанавливаем текущего пользователя и показываем профиль
+    m_studentProfileWidget->setCurrentUser(currentUser);
+    m_stackedWidget->setCurrentWidget(m_studentProfileWidget);
 }

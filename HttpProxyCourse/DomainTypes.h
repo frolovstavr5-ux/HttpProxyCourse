@@ -7,6 +7,44 @@
 #include <QDebug>
 
 /**
+ * @brief Структура пользователя системы.
+ */
+struct User {
+    /// @brief Уникальный идентификатор пользователя.
+    int id;
+    
+    /// @brief Логин пользователя.
+    QString login;
+    
+    /// @brief Полное имя пользователя.
+    QString fullName;
+    
+    /// @brief Роль пользователя (admin, student).
+    QString role;
+    
+    /**
+     * @brief Конструктор по умолчанию.
+     */
+    User() : id(-1) {}
+    
+    /**
+     * @brief Конструктор с параметрами.
+     */
+    User(int userId, const QString& userLogin, const QString& userFullName, const QString& userRole)
+        : id(userId), login(userLogin), fullName(userFullName), role(userRole) {}
+    
+    /**
+     * @brief Проверяет, является ли пользователь валидным.
+     */
+    bool isValid() const { return id > 0 && !login.isEmpty(); }
+    
+    /**
+     * @brief Проверяет, является ли пользователь администратором.
+     */
+    bool isAdmin() const { return role == "admin"; }
+};
+
+/**
  * @brief Структура отдельного вопроса в тесте.
  */
 struct Question {
