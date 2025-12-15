@@ -4,11 +4,20 @@
 #include "Serializer.h"
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QComboBox>
 #include <QTextEdit>
 #include <QPushButton>
 #include <QMessageBox>
+#include <QTabWidget>
+#include <QTableView>
+#include <QLineEdit>
+#include <QSqlQueryModel>
+#include <QSortFilterProxyModel>
+#include <QGroupBox>
+#include <QGridLayout>
+#include <QHeaderView>
 
 /**
  * @brief Виджет администрирования курса.
@@ -26,6 +35,12 @@ public:
      * @param parent Родительский виджет.
      */
     explicit AdminWidget(Course* course, QWidget* parent = nullptr);
+
+    /**
+     * @brief Устанавливает текущего пользователя для проверки прав доступа.
+     * @param user Текущий пользователь.
+     */
+    void setCurrentUser(const User& user);
 
 signals:
     /**
@@ -50,6 +65,16 @@ private slots:
      */
     void onLogoutClicked();
 
+    /**
+     * @brief Обработчик изменения фильтра поиска студентов.
+     */
+    void onFilterChanged();
+
+    /**
+     * @brief Обработчик обновления статистики студентов.
+     */
+    void onRefreshStatistics();
+
 private:
     /**
      * @brief Настраивает пользовательский интерфейс.
@@ -57,15 +82,49 @@ private:
     void setupUi();
 
     /**
+     * @brief Создает вкладку редактирования курса.
+     */
+    QWidget* createCourseEditTab();
+
+    /**
+     * @brief Создает вкладку статистики студентов.
+     */
+    QWidget* createStudentStatisticsTab();
+
+    /**
      * @brief Загружает список тем в комбобокс.
      */
     void loadTopics();
 
+    /**
+     * @brief Обновляет статистику студентов.
+     */
+    void updateStudentStatistics();
+
+    /**
+     * @brief Настраивает права доступа к вкладкам.
+     */
+    void setupAccessRights();
+
+    // Данные
     Course* m_course;
+    User m_currentUser;
+
+    // Основные элементы интерфейса
     QVBoxLayout* m_layout;
+    QTabWidget* m_tabWidget;
+    QPushButton* m_btnLogout;
+
+    // Вкладка редактирования курса
     QLabel* m_lblHeader;
     QComboBox* m_cbTopics;
     QTextEdit* m_txtHtmlEditor;
     QPushButton* m_btnSave;
-    QPushButton* m_btnLogout;
+
+    // Вкладка статистики студентов
+    QLineEdit* m_filterEdit;
+    QTableView* m_statisticsTable;
+    QSqlQueryModel* m_statisticsModel;
+    QSortFilterProxyModel* m_proxyModel;
+    QPushButton* m_btnRefreshStats;
 };

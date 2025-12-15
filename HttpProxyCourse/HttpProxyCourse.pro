@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += core gui sql
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -11,10 +11,12 @@ CONFIG += c++17
 SOURCES += \
     AdminWidget.cpp \
     AuthService.cpp \
+    DatabaseManager.cpp \
     LoginWidget.cpp \
     Seeder.cpp \
     Serializer.cpp \
     SessionManager.cpp \
+    StudentProfileWidget.cpp \
     TestWidget.cpp \
     TopicSelectionWidget.cpp \
     TopicViewWidget.cpp \
@@ -24,11 +26,13 @@ SOURCES += \
 HEADERS += \
     AdminWidget.h \
     AuthService.h \
+    DatabaseManager.h \
     DomainTypes.h \
     LoginWidget.h \
     Seeder.h \
     Serializer.h \
     SessionManager.h \
+    StudentProfileWidget.h \
     TestWidget.h \
     TopicSelectionWidget.h \
     TopicViewWidget.h \

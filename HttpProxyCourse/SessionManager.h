@@ -4,6 +4,7 @@
 #include "Serializer.h"
 #include <QString>
 #include <QList>
+#include <QDateTime>
 
 /**
  * @brief Менеджер сессии обучения.
@@ -30,6 +31,24 @@ public:
      * @brief Конструктор менеджера сессии.
      */
     SessionManager();
+
+    /**
+     * @brief Устанавливает текущего пользователя сессии.
+     * @param user Пользователь для установки.
+     */
+    void setCurrentUser(const User& user);
+
+    /**
+     * @brief Возвращает текущего пользователя.
+     * @return Текущий пользователь или невалидный User, если не установлен.
+     */
+    const User& getCurrentUser() const;
+
+    /**
+     * @brief Проверяет, установлен ли пользователь.
+     * @return true, если пользователь установлен.
+     */
+    bool hasUser() const;
 
     /**
      * @brief Загружает курс из файла.
@@ -80,9 +99,22 @@ public:
      */
     SubmitResult submitAnswer(int answerIndex);
 
+    /**
+     * @brief Сохраняет прогресс пользователя в базу данных.
+     * @return true, если прогресс сохранен успешно.
+     */
+    bool saveProgress();
+
+    /**
+     * @brief Загружает прогресс пользователя из базы данных.
+     * @return true, если прогресс загружен успешно.
+     */
+    bool loadProgress();
+
 private:
     Course currentCourse;
     bool m_isLoaded;
+    User m_currentUser;
 
     qint32 currentTopicIndex;
     qint32 currentQuestionIndex;

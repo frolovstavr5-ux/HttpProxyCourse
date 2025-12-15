@@ -10,6 +10,7 @@ TopicSelectionWidget::TopicSelectionWidget(QWidget *parent) : QWidget(parent) {
 
     m_topicsList = new QListWidget(this);
     m_selectButton = new QPushButton("Выбрать тему", this);
+    m_profileButton = new QPushButton("👤 Мой профиль", this);
     m_logoutButton = new QPushButton("Выход в меню", this);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
@@ -18,11 +19,13 @@ TopicSelectionWidget::TopicSelectionWidget(QWidget *parent) : QWidget(parent) {
 
     QHBoxLayout *btnLayout = new QHBoxLayout();
     btnLayout->addWidget(m_logoutButton);
+    btnLayout->addWidget(m_profileButton);
     btnLayout->addStretch();
     btnLayout->addWidget(m_selectButton);
     layout->addLayout(btnLayout);
 
     connect(m_logoutButton, &QPushButton::clicked, this, &TopicSelectionWidget::logoutRequested);
+    connect(m_profileButton, &QPushButton::clicked, this, &TopicSelectionWidget::onProfileClicked);
     connect(m_selectButton, &QPushButton::clicked, this, &TopicSelectionWidget::onSelectClicked);
     connect(m_topicsList, &QListWidget::itemDoubleClicked, this, &TopicSelectionWidget::onListDoubleClicked);
 }
@@ -46,4 +49,8 @@ void TopicSelectionWidget::onSelectClicked() {
 void TopicSelectionWidget::onListDoubleClicked(QListWidgetItem *item) {
     Q_UNUSED(item);
     onSelectClicked();
+}
+
+void TopicSelectionWidget::onProfileClicked() {
+    emit profileRequested();
 }
