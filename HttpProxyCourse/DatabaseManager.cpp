@@ -28,12 +28,16 @@ bool DatabaseManager::connectDb() {
         return true;
     }
 
-    // Настройка параметров подключения (hardcoded как требуется)
-    m_database.setHostName("localhost");
-    m_database.setDatabaseName("proxy_course");
-    m_database.setUserName("postgres");
-    m_database.setPassword("postgres");
-    m_database.setPort(5432);
+    // Загружаем конфигурацию БД из файла
+    DatabaseConfig& config = DatabaseConfig::instance();
+    config.loadConfig();
+
+    // Настройка параметров подключения из конфигурации
+    m_database.setHostName(config.hostName());
+    m_database.setDatabaseName(config.databaseName());
+    m_database.setUserName(config.userName());
+    m_database.setPassword(config.password());
+    m_database.setPort(config.port());
 
     if (!m_database.open()) {
         qCritical() << "Failed to connect to database:" << m_database.lastError().text();

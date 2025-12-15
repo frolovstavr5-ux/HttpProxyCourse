@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "Seeder.h"
 #include "DatabaseManager.h"
+#include "Logger.h"
 #include <QApplication>
 #include <QFile>
 #include <QDebug>
@@ -8,6 +9,10 @@
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
+    
+    // Инициализация системы логирования
+    Logger::setFileLogging(true, "application.log");
+    Logger::info("Запуск приложения HTTP Proxy Course", "Main");
     
     // Проверяем наличие файла данных курса и создаем его при необходимости
     const QString courseDataFile = "course.dat";
@@ -41,5 +46,11 @@ int main(int argc, char *argv[])
     
     MainWindow w;
     w.show();
-    return a.exec();
+    
+    Logger::info("Главное окно отображено", "Main");
+    
+    int result = a.exec();
+    
+    Logger::info("Завершение работы приложения", "Main");
+    return result;
 }

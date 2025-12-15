@@ -35,10 +35,18 @@ QWidget* LoginWidget::createLoginTab() {
     
     m_loginEdit = new QLineEdit();
     m_loginEdit->setPlaceholderText("Введите логин");
+    // Валидация логина: только латинские буквы, цифры и подчеркивание, 3-20 символов
+    QRegularExpressionValidator* loginValidator = new QRegularExpressionValidator(
+        QRegularExpression("^[a-zA-Z0-9_]{3,20}$"), m_loginEdit);
+    m_loginEdit->setValidator(loginValidator);
     
     m_passwordEdit = new QLineEdit();
     m_passwordEdit->setPlaceholderText("Введите пароль");
     m_passwordEdit->setEchoMode(QLineEdit::Password);
+    // Валидация пароля: минимум 4 символа
+    QRegularExpressionValidator* passwordValidator = new QRegularExpressionValidator(
+        QRegularExpression("^.{4,}$"), m_passwordEdit);
+    m_passwordEdit->setValidator(passwordValidator);
     
     m_loginButton = new QPushButton("Войти");
     
@@ -59,13 +67,25 @@ QWidget* LoginWidget::createRegisterTab() {
     
     m_regLoginEdit = new QLineEdit();
     m_regLoginEdit->setPlaceholderText("Выберите логин");
+    // Валидация логина для регистрации: только латинские буквы, цифры и подчеркивание, 3-20 символов
+    QRegularExpressionValidator* regLoginValidator = new QRegularExpressionValidator(
+        QRegularExpression("^[a-zA-Z0-9_]{3,20}$"), m_regLoginEdit);
+    m_regLoginEdit->setValidator(regLoginValidator);
     
     m_regPasswordEdit = new QLineEdit();
     m_regPasswordEdit->setPlaceholderText("Выберите пароль");
     m_regPasswordEdit->setEchoMode(QLineEdit::Password);
+    // Валидация пароля для регистрации: минимум 4 символа
+    QRegularExpressionValidator* regPasswordValidator = new QRegularExpressionValidator(
+        QRegularExpression("^.{4,}$"), m_regPasswordEdit);
+    m_regPasswordEdit->setValidator(regPasswordValidator);
     
     m_regFullNameEdit = new QLineEdit();
     m_regFullNameEdit->setPlaceholderText("Ваше полное имя");
+    // Валидация полного имени: только буквы, пробелы и дефисы, 2-50 символов
+    QRegularExpressionValidator* nameValidator = new QRegularExpressionValidator(
+        QRegularExpression("^[a-zA-Zа-яА-Я\\s\\-]{2,50}$"), m_regFullNameEdit);
+    m_regFullNameEdit->setValidator(nameValidator);
     
     m_registerButton = new QPushButton("Зарегистрироваться");
     

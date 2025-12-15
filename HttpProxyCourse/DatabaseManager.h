@@ -5,6 +5,7 @@
 #include <QSqlError>
 #include <QString>
 #include <QMutex>
+#include "DatabaseConfig.h"
 
 /**
  * @brief Singleton класс для управления подключением к базе данных PostgreSQL.
