@@ -11,7 +11,9 @@ CONFIG += c++17
 SOURCES += \
     AdminWidget.cpp \
     AuthService.cpp \
+    DatabaseConfig.cpp \
     DatabaseManager.cpp \
+    Logger.cpp \
     LoginWidget.cpp \
     Seeder.cpp \
     Serializer.cpp \
@@ -26,8 +28,10 @@ SOURCES += \
 HEADERS += \
     AdminWidget.h \
     AuthService.h \
+    DatabaseConfig.h \
     DatabaseManager.h \
     DomainTypes.h \
+    Logger.h \
     LoginWidget.h \
     Seeder.h \
     Serializer.h \

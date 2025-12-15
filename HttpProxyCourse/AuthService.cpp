@@ -1,9 +1,11 @@
 #include "AuthService.h"
 #include "DatabaseManager.h"
+#include "Logger.h"
 #include <QCryptographicHash>
 #include <QByteArray>
 #include <QSqlQuery>
 #include <QSqlError>
+#include <QRegularExpression>
 #include <QDebug>
 
 AuthService::AuthResult AuthService::login(const QString& login, const QString& password, User& user) {
@@ -57,8 +59,21 @@ AuthService::AuthResult AuthService::login(const QString& login, const QString& 
 
 AuthService::RegisterResult AuthService::registerUser(const QString& login, const QString& password, 
                                                     const QString& fullName, const QString& role) {
-    // Валидация входных данных
+    // Расширенная валидация входных данных
     if (login.trimmed().isEmpty() || password.isEmpty() || fullName.trimmed().isEmpty()) {
+        Logger::warning("Попытка регистрации с пустыми полями", "Auth");
+        return RegisterResult::InvalidInput;
+    }
+
+    // Проверка валидности логина
+    if (!isLoginValid(login)) {
+        Logger::warning("Попытка регистрации с невалидным логином: " + login, "Auth");
+        return RegisterResult::InvalidInput;
+    }
+
+    // Проверка силы пароля
+    if (!isPasswordStrong(password)) {
+        Logger::warning("Попытка регистрации со слабым паролем для пользователя: " + login, "Auth");
         return RegisterResult::InvalidInput;
     }
 
@@ -115,4 +130,30 @@ QString AuthService::calculateSha256(const QString& input) {
         QCryptographicHash::Sha256
     );
     return QString::fromLatin1(hashBytes.toHex());
+}
+
+bool AuthService::isPasswordStrong(const QString& password) {
+    // Минимальная длина пароля
+    if (password.length() < 4) {
+        return false;
+    }
+
+    // Для учебного проекта используем простые правила
+    // В реальном проекте можно добавить проверки на:
+    // - наличие цифр, букв верхнего/нижнего регистра
+    // - специальные символы
+    // - отсутствие в словаре популярных паролей
+    
+    return true; // Пока принимаем любой пароль длиннее 4 символов
+}
+
+bool AuthService::isLoginValid(const QString& login) {
+    // Проверка длины логина
+    if (login.length() < 3 || login.length() > 20) {
+        return false;
+    }
+
+    // Проверка на допустимые символы: только латинские буквы, цифры и подчеркивание
+    QRegularExpression loginRegex("^[a-zA-Z0-9_]+$");
+    return loginRegex.match(login).hasMatch();
 }

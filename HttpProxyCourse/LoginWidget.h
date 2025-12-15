@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QTabWidget>
 #include <QMessageBox>
+#include <QRegularExpressionValidator>
 
 /**
  * @brief Виджет авторизации и регистрации пользователей.

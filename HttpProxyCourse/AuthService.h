@@ -58,6 +58,20 @@ public:
      */
     static bool checkAdminPassword(const QString& password);
 
+    /**
+     * @brief Проверяет силу пароля.
+     * @param password Пароль для проверки.
+     * @return true, если пароль достаточно сильный.
+     */
+    static bool isPasswordStrong(const QString& password);
+
+    /**
+     * @brief Проверяет валидность логина.
+     * @param login Логин для проверки.
+     * @return true, если логин валиден.
+     */
+    static bool isLoginValid(const QString& login);
+
 private:
     /**
      * @brief Вычисляет SHA-256 хэш строки.
